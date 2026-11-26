@@ -1,0 +1,29 @@
+services:
+  jellystat-db:
+    image: postgres:15-alpine
+    container_name: jellystat-db
+    restart: unless-stopped
+    network_mode: "host"
+    env_file:
+      - .env
+    volumes:
+      - /srv/docker/arr/jellystat/db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jellystat -d jfstat"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  jellystat:
+    image: cyfershepard/jellystat:latest
+    container_name: jellystat
+    restart: unless-stopped
+    depends_on:
+      jellystat-db:
+        condition: service_healthy
+    network_mode: "host"
+    env_file:
+      - .env
+    volumes:
+      - /srv/docker/arr/jellystat/config:/config

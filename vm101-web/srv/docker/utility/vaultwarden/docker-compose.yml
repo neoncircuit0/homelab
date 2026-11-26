@@ -1,0 +1,21 @@
+services:
+  vaultwarden:
+    # Self-hosted Bitwarden-compatible password manager
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    volumes:
+      - ./data:/data
+    env_file:
+      - .env
+    restart: unless-stopped
+    networks:
+      - cloudflare-net
+    labels:
+      - "dockflare.enable=true"
+      - "dockflare.hostname=${VAULTWARDEN_DOMAIN}"
+      - "dockflare.service=http://vaultwarden:80"
+      - "cloudflare.zonename=${CLOUDFLARE_ZONE}"
+
+networks:
+  cloudflare-net:
+    external: true

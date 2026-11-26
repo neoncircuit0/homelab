@@ -1,0 +1,30 @@
+services:
+  linkstack:
+    # Self-hosted link-in-bio page (Linktree alternative)
+    image: linkstackorg/linkstack:latest
+    container_name: linkstack
+    hostname: linkstack
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - TZ=America/New_York
+      - LOG_LEVEL=info
+      - PHP_MEMORY_LIMIT=512M
+      - UPLOAD_MAX_FILESIZE=16M
+    volumes:
+      - linkstack_data:/htdocs
+    networks:
+      - cloudflare-net
+    labels:
+      - "dockflare.enable=true"
+      - "dockflare.hostname=${LINKSTACK_DOMAIN}"
+      - "dockflare.service=http://linkstack:80"
+      - "cloudflare.zonename=${CLOUDFLARE_ZONE}"
+
+volumes:
+  linkstack_data:
+
+networks:
+  cloudflare-net:
+    external: true

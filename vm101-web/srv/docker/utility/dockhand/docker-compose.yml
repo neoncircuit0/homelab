@@ -1,0 +1,21 @@
+services:
+  dockhand:
+    # Docker container manager - provides web UI for managing containers
+    image: fnsys/dockhand:latest
+    container_name: dockhand
+    restart: unless-stopped
+    ports:
+      - "9000:3000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data:/app/data
+      - /srv/docker/utility:/host-docker
+    environment:
+      - DOCKHAND_PORT=3000
+      - DOCKHAND_LOG_LEVEL=info
+    networks:
+      - dockhand-net
+
+networks:
+  dockhand-net:
+    driver: bridge

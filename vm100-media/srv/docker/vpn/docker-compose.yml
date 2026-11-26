@@ -1,0 +1,84 @@
+# VPN stack - Gluetun WireGuard VPN with SABnzbd routed through it
+# All containers in vpn-net network route traffic through Gluetun
+
+services:
+  gluetun:
+    # WireGuard VPN client - routes traffic for dependent containers
+    image: qmcgaw/gluetun
+    container_name: gluetun
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    restart: unless-stopped
+    networks:
+      - vpn-net
+    ports:
+      - "8809:8080"   # SABnzbd Web UI (routed through VPN)
+      - "8000:8000"   # Gluetun Control Server
+    env_file:
+      - .env
+    volumes:
+      - /srv/docker/vpn/gluetun:/gluetun
+      - /etc/localtime:/etc/localtime:ro
+    healthcheck:
+      test: ["CMD-SHELL", "ping -c 1 1.1.1.1 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  gluetun-webui:
+    # Web UI for Gluetun monitoring and server switching
+    image: scuzza/gluetun-webui:latest
+    container_name: gluetun-webui
+    ports:
+      - "3001:3000" 
+    environment:
+      - GLUETUN_CONTROL_URL=http://gluetun:${HTTP_CONTROL_SERVER_PORT}
+    networks:
+      - vpn-net
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  sabnzbd:
+    # Usenet downloader - routed through Gluetun VPN
+    image: lscr.io/linuxserver/sabnzbd:latest
+    container_name: sabnzbd
+    network_mode: service:gluetun
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - HAS_IPV6=false
+      - PORT=8080
+    volumes:
+      - /srv/docker/vpn/sabnzbd:/config
+      - /mnt/downloads:/downloads:rw
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  vpn-net:
+    external: true

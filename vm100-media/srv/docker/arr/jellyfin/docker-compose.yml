@@ -1,0 +1,29 @@
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:preview
+    container_name: jellyfin
+    network_mode: host
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/New_York
+      # JELLYFIN_PublishedServerUrl removed for privacy - set per-deployment
+    devices:
+      # Intel iGPU passthrough for hardware transcoding (QuickSync)
+      - /dev/dri/renderD128:/dev/dri/renderD128
+      - /dev/dri/card0:/dev/dri/card0
+    volumes:
+      - /srv/docker/arr/jellyfin/config:/config
+      - /srv/docker/arr/jellyfin/cache:/cache
+      - /mnt/movies/movies:/movies:ro
+      - /mnt/tv/shows:/tv
+      - /mnt/anime/anime:/anime
+      - /mnt/anime/movies:/anime-movies
+      - /mnt/silo2/music:/music:ro
+      - /etc/localtime:/etc/localtime:ro

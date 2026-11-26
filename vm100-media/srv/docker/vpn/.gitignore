@@ -1,0 +1,4 @@
+# Credentials - NEVER commit
+auth.ini
+*.ini
+.env
