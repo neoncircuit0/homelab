@@ -52,7 +52,7 @@ Mirrors production layout: `/srv/docker/<category>/<app>`
 
 | Service | Description | Compose File |
 |---------|-------------|--------------|
-| [Gluetun](vm100-media/srv/docker/vpn/docker-compose.yml) ([GitHub](https://github.com/qdm12/gluetun)) + [SABnzbd](https://github.com/sabnzbd/sabnzbd) | WireGuard VPN with Usenet downloader | `docker-compose.yml` |
+| [Gluetun](vm100-media/srv/docker/vpn/docker-compose.yml) ([GitHub](https://github.com/qdm12/gluetun)) + [SABnzbd](https://github.com/sabnzbd/sabnzbd) | WireGuard VPN ([IVPN](https://www.ivpn.net/)) with Usenet downloader | `docker-compose.yml` |
 | [Gluetun WebUI](https://github.com/scuzza/gluetun-webui) | Web UI for Gluetun monitoring | (included in vpn compose) |
 
 ### vm101-web
@@ -61,14 +61,14 @@ Mirrors production layout: `/srv/docker/<category>/<app>`
 
 | Service | Description | Compose File |
 |---------|-------------|--------------|
-| [Dockhand](vm101-web/srv/docker/utility/dockhand/docker-compose.yml) ([GitHub](https://github.com/fnsys/dockhand)) | Docker container manager | `docker-compose.yml` |
+| [Dockhand](vm101-web/srv/docker/utility/dockhand/docker-compose.yml) ([GitHub](https://github.com/Finsys/dockhand)) | Docker container manager | `docker-compose.yml` |
 | [Vaultwarden](vm101-web/srv/docker/utility/vaultwarden/docker-compose.yml) ([GitHub](https://github.com/dani-garcia/vaultwarden)) | Self-hosted password manager | `docker-compose.yml` |
 
 #### Web (`/srv/docker/web/`)
 
 | Service | Description | Compose File |
 |---------|-------------|--------------|
-| [Dockflare](vm101-web/srv/docker/web/dockflare/docker-compose.yml) ([GitHub](https://github.com/Al-Plat/Dockflare)) | Cloudflare Tunnel manager | `docker-compose.yml` |
+| [Dockflare](vm101-web/srv/docker/web/dockflare/docker-compose.yml) ([GitHub](https://github.com/ChrispyBacon-dev/DockFlare)) | Cloudflare Tunnel manager | `docker-compose.yml` |
 | [Linkstack](vm101-web/srv/docker/web/linkstack/docker-compose.yml) ([GitHub](https://github.com/LinkStackOrg/LinkStack)) | Link-in-bio page | `docker-compose.yml` |
 
 ## Philosophy
